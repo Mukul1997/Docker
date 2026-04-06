@@ -1,0 +1,24 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: scraper_db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    volumes:
+      - mongo_data:/data/db
+  api:
+    build: .
+    container_name: fastapi_scraper
+    ports:
+      - "8000:8000"
+    environment:
+      # We point to 'mongodb' (the service name), not localhost
+      - MONGODB_URL=mongodb://admin:admin123@mongodb:27017
+    depends_on:
+      - mongodb
+
+volumes:
+  mongo_data:
